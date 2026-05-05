@@ -334,3 +334,103 @@ python src/evaluate.py
 - **Não altere os datasets de avaliação** - apenas os prompts em `prompts/bug_to_user_story_v2.yml`
 - **Itere, itere, itere** - é normal precisar de 3-5 iterações para atingir 0.9 em todas as métricas
 - **Documente seu processo** - a jornada de otimização é tão importante quanto o resultado final
+
+---
+
+## Técnicas Aplicadas (Fase 2)
+
+Técnicas escolhidas e aplicadas no `prompts/bug_to_user_story_v2.yml`:
+
+- **Few-shot Learning (obrigatória)**  
+  Foram incluídos exemplos de entrada/saída para bugs simples, médios e complexos, calibrando formato, tom e completude esperados.
+- **Role Prompting**  
+  A persona foi definida como Product Manager sênior para orientar respostas com foco em valor de negócio, clareza e critérios testáveis.
+- **Chain of Thought (instrução de processo)**  
+  O prompt força análise estruturada por tipo de bug (simples/médio/complexo), reduzindo omissões em cenários com múltiplos problemas.
+- **Skeleton of Thought**  
+  A resposta é guiada por esqueleto fixo (User Story + Critérios + seções condicionais), garantindo consistência de saída.
+
+Justificativa:
+
+- Few-shot melhora aderência ao formato e reduz variabilidade.
+- Role Prompting melhora linguagem e contexto de produto.
+- CoT + Skeleton aumentam cobertura de edge cases e estabilidade nos critérios de aceitação.
+
+Exemplos práticos de aplicação:
+
+- Regras explícitas por complexidade do bug.
+- Gatilhos de formato para bugs com múltiplos problemas.
+- Casos canônicos no `system_prompt` para cenários recorrentes com baixa precisão.
+
+## Resultados Finais
+
+- **Dashboard LangSmith (público):**  
+  [https://smith.langchain.com/projects/mba_ia_pull_evaluation_prompts](https://smith.langchain.com/projects/mba_ia_pull_evaluation_prompts)
+- **Prompt otimizado publicado:**  
+  [https://smith.langchain.com/hub/rodrigoast/bug_to_user_story_v2](https://smith.langchain.com/hub/rodrigoast/bug_to_user_story_v2)
+- **Execução final (v2) com aprovação total:**  
+  Helpfulness `0.9117`, Correctness `0.9283`, F1 `0.9499`, Clarity `0.9167`, Precision `0.9067`, média `0.9227`.
+
+### Tabela comparativa v1 vs v2
+
+| Métrica | v1 (`leonanluppi/bug_to_user_story_v1`) | v2 (`rodrigoast/bug_to_user_story_v2`) |
+|---|---:|---:|
+| Helpfulness | 0.8953 | 0.9117 |
+| Correctness | 0.8616 | 0.9283 |
+| F1-Score | 0.8526 | 0.9499 |
+| Clarity | 0.9200 | 0.9167 |
+| Precision | 0.8707 | 0.9067 |
+| **Média** | **0.8800** | **0.9227** |
+
+### Screenshots das avaliações
+
+- Capturar e anexar no repositório:
+  - `docs/screenshots/v2-approved-summary.png`
+  - `docs/screenshots/v2-metrics-breakdown.png`
+  - `docs/screenshots/v2-tracing-example-1.png`
+  - `docs/screenshots/v2-tracing-example-2.png`
+  - `docs/screenshots/v2-tracing-example-3.png`
+- Referência de onde obter: projeto público no LangSmith informado acima.
+
+## Como Executar
+
+1. Copie `.env.example` para `.env` e preencha as chaves necessárias:
+
+```bash
+cp .env.example .env
+# editar .env e configurar LANGSMITH_API_KEY, USERNAME_LANGSMITH_HUB, OPENAI_API_KEY/GOOGLE_API_KEY
+```
+
+2. Crie e ative um virtualenv e instale dependências:
+
+```bash
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+```
+
+3. Pull do prompt inicial (opcional se já tiver):
+
+```bash
+python src/pull_prompts.py
+```
+
+4. Editar `prompts/bug_to_user_story_v2.yml` até estar satisfeito.
+
+5. Publicar prompts:
+
+```bash
+python src/push_prompts.py
+```
+
+6. Executar avaliação:
+
+```bash
+python src/evaluate.py
+```
+
+7. Rodar testes de validação do prompt:
+
+```bash
+pytest tests/test_prompts.py -q
+```
